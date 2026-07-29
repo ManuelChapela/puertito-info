@@ -1,0 +1,24 @@
+/* Paleta corporativa de El Puertito, la misma que usa carta-web-puertito.
+   Allí los valores van escritos a mano en cada regla; aquí los nombramos una
+   sola vez para que las páginas nuevas no tengan que recordar los hex. */
+:root {
+	/* Arena: fondo de página y texto sobre las franjas azules. */
+	--color-arena: #f1ece5;
+	/* Azul oscuro: texto principal y fondo del footer. */
+	--color-azul-oscuro: #142842;
+	/* Azul claro: todo lo secundario (descripciones, avisos, iconos). */
+	--color-azul-claro: #6e90c1;
+	/* Separadores: el azul oscuro rebajado, para que la línea no compita con
+	   el texto que divide. */
+	--color-borde: rgba(20, 40, 66, 0.15);
+
+	--fuente-base: 'Fraunces', serif;
+	/* cc-spills es la manuscrita de los títulos de categoría. No se carga por
+	   web, así que Fraunces la sustituye donde no esté instalada. */
+	--fuente-titulos: 'cc-spills', 'Fraunces', serif;
+
+	/* El contenido se lee en columna estrecha; el footer la desborda a
+	   propósito (ver Footer.astro). */
+	--ancho-contenido: 640px;
+	--padding-pagina: 1rem;
+}

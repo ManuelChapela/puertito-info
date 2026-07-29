@@ -1,0 +1,44 @@
+/* Estilos de página compartidos por todas las rutas. Los colores y medidas
+   salen de tokens.css. */
+body {
+	margin: 0;
+	padding: var(--padding-pagina);
+	background-color: var(--color-arena);
+	color: var(--color-azul-oscuro);
+	font-family: var(--fuente-base);
+	line-height: 1.4;
+	/* El footer se sale a 100vw; sin esto aparece scroll horizontal. */
+	overflow-x: hidden;
+}
+
+@media (min-width: 640px) {
+	body {
+		max-width: var(--ancho-contenido);
+		margin-inline: auto;
+	}
+}
+
+h1,
+h2,
+h3 {
+	text-align: center;
+}
+
+h2 {
+	font-family: var(--fuente-titulos);
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Texto secundario: la misma jerarquía que usan las descripciones de la carta. */
+.secundario {
+	color: var(--color-azul-claro);
+	font-size: 13px;
+	font-weight: 200;
+}

@@ -1,0 +1,43 @@
+---
+// El SVG del logotipo trae mucho margen alrededor. En vez de recortar el
+// archivo, lo encajamos en una caja con overflow oculto y lo posicionamos
+// dentro: así el mismo asset sirve para todos los proyectos de la marca.
+---
+
+<span class="logo-wrap">
+	<img src="/logo/ElPuertito_Logotipo_AzulOscuro.svg" alt="El Puertito" class="logo" />
+</span>
+
+<style>
+	.logo-wrap {
+		display: block;
+		position: relative;
+		width: 260px;
+		max-width: 70vw;
+		height: 134px;
+		margin: 0 auto;
+		overflow: hidden;
+	}
+
+	.logo {
+		position: absolute;
+		width: 298px;
+		height: 298px;
+		left: -19px;
+		top: -82px;
+	}
+
+	@media (min-width: 640px) {
+		.logo-wrap {
+			width: 320px;
+			height: 165px;
+		}
+
+		.logo {
+			width: 367px;
+			height: 367px;
+			left: -23px;
+			top: -101px;
+		}
+	}
+</style>

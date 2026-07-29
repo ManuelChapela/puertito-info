@@ -1,0 +1,29 @@
+---
+// Mismo footer que carta-web-puertito: dirección, teléfono y año, centrados
+// sobre una franja azul oscuro.
+const LINEAS = ['PORTO ARCADE, S/N', '+34 694 306 054', '@2026'];
+---
+
+<footer>
+	{LINEAS.map((linea) => <p>{linea}</p>)}
+</footer>
+
+<style>
+	/* La franja se sale del ancho del contenido (y del padding del body) para
+	   llegar a los bordes de la pantalla y cerrar la página, en vez de quedarse
+	   como un bloque de color flotando en medio del arena. */
+	footer {
+		box-sizing: border-box;
+		width: 100vw;
+		margin: 3rem calc(50% - 50vw) calc(-1 * var(--padding-pagina));
+		padding: 2rem 1rem;
+		background-color: var(--color-azul-oscuro);
+		color: var(--color-arena);
+		text-align: center;
+		font-size: 13px;
+	}
+
+	footer p {
+		margin: 0.2rem 0;
+	}
+</style>
