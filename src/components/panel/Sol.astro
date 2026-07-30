@@ -1,0 +1,43 @@
+---
+/* Punto 6: el amanecer. Va acompañado del atardecer porque es el mismo dato y
+   en una marisquería la hora a la que se pone el sol se pregunta más que la
+   otra; arriba se pone el que toque según la hora que sea. */
+
+import Bloque from './Bloque.astro';
+import Icono from '../Icono.astro';
+import type { Sol } from '../../lib/datos';
+
+interface Props {
+	sol: Sol | null;
+}
+
+const { sol } = Astro.props;
+---
+
+<Bloque titulo="Sol" icono="amanecer">
+	{
+		sol === null ? (
+			<p class="vacio">Sin datos</p>
+		) : (
+			<>
+				<p class="hero">
+					<Icono nombre={sol.proximo.icono} />
+					<span class="hero-cifra">{sol.proximo.hora}</span>
+				</p>
+				<p class="hero-pie">{sol.proximo.etiqueta}</p>
+
+				<ul class="lista">
+					{sol.otros.map((suceso) => (
+						<li>
+							<span class="lista-etiqueta">
+								<Icono nombre={suceso.icono} />
+								{suceso.etiqueta}
+							</span>
+							<span class="lista-valor">{suceso.hora}</span>
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+</Bloque>

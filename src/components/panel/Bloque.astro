@@ -1,0 +1,22 @@
+---
+/* Envoltorio común de los bloques de datos: rótulo con su icono y el contenido
+   debajo. Las medidas están en panel.css, en global, para poder retocar los
+   cinco bloques a la vez. */
+
+import Icono from '../Icono.astro';
+
+interface Props {
+	titulo: string;
+	icono: string;
+}
+
+const { titulo, icono } = Astro.props;
+---
+
+<section class="bloque">
+	<h2 class="bloque-titulo">
+		<Icono nombre={icono} />
+		{titulo}
+	</h2>
+	<slot />
+</section>

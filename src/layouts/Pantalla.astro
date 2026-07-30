@@ -1,0 +1,44 @@
+---
+/* Layout de las pantallas de tele: a diferencia de Base.astro no lleva footer
+   ni columna centrada, porque el contenido tiene que llegar a los cuatro
+   bordes. */
+
+import '../styles/tokens.css';
+import '../styles/pantalla.css';
+import '../styles/panel.css';
+
+interface Props {
+	titulo?: string;
+	/** Segundos entre recargas. Es como se refrescan los datos en la tele. */
+	refresco?: number;
+}
+
+const { titulo = 'El Puertito', refresco = 600 } = Astro.props;
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="robots" content="noindex, nofollow" />
+		<!-- Los datos se refrescan recargando la página entera. Se hace con meta
+		     y no con JavaScript porque así sigue funcionando aunque un script
+		     falle: la tele lleva semanas encendida sin que nadie la mire. -->
+		<meta http-equiv="refresh" content={String(refresco)} />
+		<title>{titulo}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<main class="pantalla">
+			<slot />
+		</main>
+	</body>
+</html>

@@ -1,0 +1,138 @@
+---
+/* Punto 1: la hora y el tiempo que hace ahora mismo.
+
+   La hora la pinta el servidor para que el primer fotograma ya sea correcto, y
+   a partir de ahí la adelanta el navegador cada segundo. Se fuerza el huso de
+   Arcade en vez de fiarse del reloj del aparato: un dongle de tele recién
+   enchufado suele venir en UTC. */
+
+import Icono from '../Icono.astro';
+import type { Ahora } from '../../lib/datos';
+
+interface Props {
+	ahora: Ahora | null;
+}
+
+const { ahora } = Astro.props;
+---
+
+<section class="ahora">
+	<div class="reloj">
+		<time id="reloj-hora" datetime={ahora?.hora}>{ahora?.hora ?? '--:--'}</time>
+		<p class="fecha" id="reloj-fecha">{ahora?.fecha ?? ''}</p>
+	</div>
+
+	{
+		ahora && (
+			<div class="cielo">
+				<Icono nombre={ahora.estado.icono} clase="estampa" />
+				<div class="lectura">
+					<p class="grados">
+						{ahora.temperatura ?? '—'}
+						<span class="unidad">°</span>
+					</p>
+					<p class="estado">{ahora.estado.texto}</p>
+				</div>
+			</div>
+		)
+	}
+</section>
+
+<style>
+	/* El filete que la separa de la previsión lo pone .panel-filas. */
+	.ahora {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	time {
+		display: block;
+		font-size: 5.8rem;
+		font-weight: 600;
+		line-height: 0.92;
+		/* Sin esto el ancho baila con cada minuto y el bloque entero se mueve. */
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fecha {
+		margin: 0.35rem 0 0;
+		font-size: 1.5rem;
+		font-weight: 300;
+		color: var(--color-azul-claro);
+		/* La fecha lleva mayúscula inicial aunque el dato venga en minúscula. */
+		text-transform: lowercase;
+	}
+
+	.fecha::first-letter {
+		text-transform: uppercase;
+	}
+
+	.cielo {
+		display: flex;
+		align-items: center;
+		gap: 1.4rem;
+	}
+
+	.cielo :global(.estampa) {
+		font-size: 5.6rem;
+	}
+
+	.grados {
+		margin: 0;
+		font-size: 5rem;
+		font-weight: 500;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.unidad {
+		color: var(--color-azul-claro);
+	}
+
+	.estado {
+		margin: 0.2rem 0 0;
+		font-size: 1.5rem;
+		font-weight: 300;
+		color: var(--color-azul-claro);
+	}
+</style>
+
+<script>
+	const ZONA = 'Europe/Madrid';
+
+	const hora = new Intl.DateTimeFormat('es-ES', {
+		timeZone: ZONA,
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false,
+	});
+	const fecha = new Intl.DateTimeFormat('es-ES', {
+		timeZone: ZONA,
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	});
+
+	const nodoHora = document.getElementById('reloj-hora');
+	const nodoFecha = document.getElementById('reloj-fecha');
+
+	function pintar() {
+		const ahora = new Date();
+		if (nodoHora) {
+			const texto = hora.format(ahora);
+			// Repintar el mismo texto cada segundo haría trabajar al compositor
+			// de la tele para nada.
+			if (nodoHora.textContent !== texto) {
+				nodoHora.textContent = texto;
+				nodoHora.setAttribute('datetime', texto);
+			}
+		}
+		// "miércoles, 29 de julio": Intl mete la coma en es-ES.
+		if (nodoFecha) nodoFecha.textContent = fecha.format(ahora);
+	}
+
+	pintar();
+	setInterval(pintar, 1000);
+</script>

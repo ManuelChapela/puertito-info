@@ -1,0 +1,55 @@
+---
+/* Punto 3: velocidad, rachas y dirección.
+
+   Open-Meteo da la dirección de procedencia (de dónde viene el viento), que es
+   la convención meteorológica y la que se dice en voz alta: "viento del
+   noroeste". La flecha, en cambio, apunta a donde sopla, así que se gira 180°
+   respecto al dato. */
+
+import Bloque from './Bloque.astro';
+import Icono from '../Icono.astro';
+import type { Viento } from '../../lib/datos';
+
+interface Props {
+	viento: Viento | null;
+}
+
+const { viento } = Astro.props;
+---
+
+<Bloque titulo="Viento" icono="viento">
+	{
+		viento === null ? (
+			<p class="vacio">Sin datos</p>
+		) : (
+			<>
+				<p class="hero">
+					<span class="hero-cifra">{viento.velocidad ?? '—'}</span>
+					<span class="hero-unidad">km/h</span>
+				</p>
+				<p class="hero-pie">{viento.fuerza}</p>
+
+				<ul class="lista">
+					<li>
+						<span class="lista-etiqueta">
+							<Icono nombre="racha" />
+							Rachas
+						</span>
+						<span class="lista-valor">{viento.racha ?? '—'} km/h</span>
+					</li>
+					<li>
+						<span class="lista-etiqueta">
+							{viento.direccion !== null && (
+								<Icono nombre="flecha" rotacion={viento.direccion + 180} />
+							)}
+							Dirección
+						</span>
+						<span class="lista-valor">
+							{viento.direccion === null ? '—' : `${viento.rumbo} · ${viento.direccion}°`}
+						</span>
+					</li>
+				</ul>
+			</>
+		)
+	}
+</Bloque>

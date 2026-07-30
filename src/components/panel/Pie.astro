@@ -1,0 +1,121 @@
+---
+/* Pie de la pantalla: los datos del local a la izquierda y los logos de las
+   ayudas a la derecha.
+
+   Va sobre el fondo arena y no sobre la franja azul oscuro del footer de la web
+   porque los tres logos institucionales son azules sobre blanco: en la franja
+   no se leerían. Si se quiere la franja, los logos tienen que ir dentro de una
+   placa blanca. */
+
+interface Props {
+	/** Fuentes de datos que no respondieron, para avisarlo en letra pequeña. */
+	fallos?: string[];
+}
+
+const { fallos = [] } = Astro.props;
+
+const LINEAS = ['PORTO ARCADE, S/N', '+34 694 306 054', '@2026'];
+
+/* Los tres logos con su proporción, para reservarles el hueco exacto y que la
+   fila no baile mientras cargan. */
+const LOGOS = [
+	{
+		archivo: '/logo/ue-cofinanciado.svg',
+		alt: 'Cofinanciado por la Unión Europea',
+		proporcion: 8493 / 1780,
+	},
+	{
+		archivo: '/logo/galp-ria-vigo-xunta.svg',
+		alt: 'GALP Ría de Vigo-A Guarda · Xunta de Galicia',
+		proporcion: 2363 / 828,
+	},
+	{
+		archivo: '/logo/mar-positivo.svg',
+		alt: 'Xunta de Galicia · Consellería do Mar',
+		proporcion: 2354.45 / 410.01,
+	},
+];
+---
+
+<footer class="pie">
+	<div class="local">
+		<p class="lineas">
+			{LINEAS.map((linea) => <span>{linea}</span>)}
+		</p>
+		{fallos.length > 0 && <p class="aviso">Sin conexión con los datos de {fallos.join(' y ')}</p>}
+	</div>
+
+	<ul class="ayudas">
+		{
+			LOGOS.map((logo) => (
+				<li style={`--proporcion: ${logo.proporcion.toFixed(3)}`}>
+					<img src={logo.archivo} alt={logo.alt} />
+				</li>
+			))
+		}
+	</ul>
+</footer>
+
+<style>
+	.pie {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		padding-top: 1.2rem;
+		border-top: 1px solid var(--color-borde);
+	}
+
+	.local {
+		font-size: 1.15rem;
+		font-weight: 300;
+		letter-spacing: 0.04em;
+		color: var(--color-azul-claro);
+	}
+
+	.lineas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.7rem;
+		margin: 0;
+	}
+
+	/* Punto de separación entre líneas, sin meterlo en el texto. */
+	.lineas span + span::before {
+		content: '·';
+		margin-right: 0.7rem;
+	}
+
+	/* El aviso solo aparece si se cayó una API; en un día normal no se ve. */
+	.aviso {
+		margin: 0.3rem 0 0;
+	}
+
+	.ayudas {
+		display: flex;
+		align-items: center;
+		gap: 2.2rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Todos a la misma altura: es lo que iguala visualmente logos de
+	   proporciones muy distintas. El ancho sale de la proporción para que el
+	   hueco esté reservado antes de que carguen. */
+	.ayudas li {
+		height: 3.2rem;
+		width: calc(3.2rem * var(--proporcion));
+		/* Si algún día falta un archivo, el texto alternativo no puede crecer y
+		   empujar la pantalla hacia arriba: la tele no tiene quien la arregle. */
+		overflow: hidden;
+	}
+
+	.ayudas img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+</style>

@@ -1,0 +1,104 @@
+---
+/* Punto 2: el estado del cielo de hoy y de los cuatro días siguientes, en cinco
+   columnas iguales. La primera se rotula "Hoy" en vez de con el día de la
+   semana, que es lo que uno busca primero. */
+
+import Bloque from './Bloque.astro';
+import Icono from '../Icono.astro';
+import type { Dia } from '../../lib/datos';
+
+interface Props {
+	dias: Dia[];
+}
+
+const { dias } = Astro.props;
+---
+
+<Bloque titulo="Tiempo" icono="sol-nubes">
+	{
+		dias.length === 0 ? (
+			<p class="vacio">Sin previsión</p>
+		) : (
+			<ol class="dias">
+				{dias.map((dia, i) => (
+					<li class:list={['dia', { hoy: i === 0 }]}>
+						<p class="nombre">{dia.dia}</p>
+						<Icono nombre={dia.estado.icono} clase="estampa" />
+						<p class="grados">
+							<span class="maxima">{dia.maxima ?? '—'}°</span>
+							<span class="minima">{dia.minima ?? '—'}°</span>
+						</p>
+						<p class="lluvia">
+							{dia.lluvia === null || dia.lluvia === 0 ? ' ' : `${dia.lluvia}%`}
+						</p>
+					</li>
+				))}
+			</ol>
+		)
+	}
+</Bloque>
+
+<style>
+	.dias {
+		display: grid;
+		/* Cinco columnas iguales: la tira ocupa el ancho completo de la tele. */
+		grid-template-columns: repeat(5, 1fr);
+		gap: 0.8rem;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.dia {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.4rem;
+		text-align: center;
+	}
+
+	.dia :global(.estampa) {
+		font-size: 3.4rem;
+	}
+
+	.nombre {
+		margin: 0;
+		font-size: 1.35rem;
+		font-weight: 300;
+		color: var(--color-azul-claro);
+	}
+
+	/* Hoy se distingue por el rótulo, no por el color: así la tira sigue
+	   leyéndose como una sola serie. */
+	.hoy .nombre {
+		font-weight: 600;
+		color: var(--color-azul-oscuro);
+	}
+
+	.grados {
+		display: flex;
+		gap: 0.6rem;
+		margin: 0;
+		font-size: 1.9rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.maxima {
+		font-weight: 500;
+	}
+
+	.minima {
+		font-weight: 300;
+		color: var(--color-azul-claro);
+	}
+
+	/* Solo aparece si hay probabilidad de lluvia; si no, un espacio en blanco
+	   mantiene la altura de las cinco columnas igualada. */
+	.lluvia {
+		margin: 0;
+		font-size: 1.2rem;
+		font-weight: 300;
+		color: var(--color-azul-claro);
+	}
+</style>

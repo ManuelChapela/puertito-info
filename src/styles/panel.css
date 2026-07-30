@@ -1,0 +1,187 @@
+/* Gramática común de los bloques de datos, en global y no repartida en el
+   <style> de cada componente. Son las medidas que más se van a tocar mientras
+   le damos forma a la pantalla, y así se cambian en un sitio en vez de en
+   cinco. Cada bloque tiene siempre la misma estructura:
+
+     rótulo · dato grande (con su pie) · lista de datos secundarios
+
+   La lista reparte etiqueta a la izquierda y valor a la derecha, que es lo que
+   hace que las columnas ocupen su ancho en vez de amontonarse a la izquierda. */
+
+/* ── Reparto de la pantalla ───────────────────────────────────────────────
+   Logotipo arriba, información en medio, pie abajo. El medio es lo único que
+   se estira; logotipo y pie ocupan lo que necesitan. Va aquí y no en el <style>
+   de la página por lo mismo que lo demás: para poder recomponerla sin ir
+   saltando de archivo en archivo. */
+
+.panel-marca {
+	flex: none;
+	display: flex;
+	justify-content: center;
+}
+
+.panel-filas {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* Cada fila se queda con su parte del alto y centra su contenido dentro. Con
+   `space-between` sobre las filas el hueco libre se acumulaba en los dos huecos
+   entre filas y quedaban dos zanjas vacías; así el aire se reparte arriba y
+   abajo de cada fila y la pantalla se lee como tres bandas. */
+.panel-fila {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 1.2rem 0;
+	min-height: 0;
+}
+
+/* Filete entre filas. Va aquí, sobre los componentes, para que ninguno tenga
+   que saber quién va antes o después de él. */
+.panel-fila + .panel-fila {
+	border-top: 1px solid var(--color-borde);
+}
+
+.panel-columnas {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+}
+
+/* Los filetes verticales separan las cuatro columnas; el relleno lateral evita
+   que el texto se pegue a la línea. */
+.panel-columnas > * {
+	padding: 0 1.6rem;
+}
+
+.panel-columnas > *:first-child {
+	padding-left: 0;
+}
+
+.panel-columnas > *:last-child {
+	padding-right: 0;
+}
+
+.panel-columnas > * + * {
+	border-left: 1px solid var(--color-borde);
+}
+
+/* ── Bloques de datos ─────────────────────────────────────────────────── */
+
+.bloque {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	min-width: 0;
+}
+
+.bloque-titulo {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+	/* La de palo, no la manuscrita de las categorías de la carta: aquí manda
+	   que se lea de lejos. */
+	font-family: var(--fuente-base);
+	font-size: 1.1rem;
+	font-weight: 500;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	text-align: left;
+	color: var(--color-azul-claro);
+}
+
+.bloque-titulo .icono {
+	font-size: 1.5rem;
+}
+
+/* El dato principal del bloque. */
+.hero {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	min-height: 0;
+}
+
+.hero-cifra {
+	font-size: 3.4rem;
+	font-weight: 600;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Palabras en lugar de cifras ("Subiendo", "Luna llena"): mismo peso, menos
+   cuerpo, porque ocupan mucho más. */
+.hero-texto {
+	font-size: 2.5rem;
+	font-weight: 600;
+	line-height: 1.05;
+}
+
+.hero-unidad {
+	font-size: 1.4rem;
+	font-weight: 300;
+	color: var(--color-azul-claro);
+}
+
+.hero .icono {
+	font-size: 2.6rem;
+}
+
+.hero-pie {
+	margin: 0;
+	font-size: 1.15rem;
+	font-weight: 300;
+	color: var(--color-azul-claro);
+}
+
+.lista {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	/* La etiqueta va a la izquierda y el valor a la derecha, pero sin este tope
+	   en una tele de 1080p se separan cuarenta centímetros y dejan de leerse
+	   como una misma línea. */
+	max-width: 20rem;
+}
+
+.lista li {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.lista-etiqueta {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 1.2rem;
+	font-weight: 300;
+	color: var(--color-azul-claro);
+}
+
+.lista-etiqueta .icono {
+	font-size: 1.3rem;
+}
+
+.lista-valor {
+	font-size: 1.5rem;
+	font-weight: 500;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.vacio {
+	margin: 0;
+	font-size: 1.4rem;
+	font-weight: 300;
+	color: var(--color-azul-claro);
+}

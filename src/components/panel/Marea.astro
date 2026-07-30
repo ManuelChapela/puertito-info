@@ -1,0 +1,49 @@
+---
+/* Punto 4: en qué anda la marea ahora y las cuatro siguientes con su hora.
+
+   Las alturas van referidas al nivel medio del mar, no al cero del puerto, así
+   que la bajamar sale en negativo. En la ría el cero del puerto queda unos dos
+   metros por debajo del medio; convertirlo pediría la constante del puerto de
+   Arcade, y para mirar de reojo desde una mesa lo que importa es la hora. */
+
+import Bloque from './Bloque.astro';
+import Icono from '../Icono.astro';
+import type { Marea } from '../../lib/datos';
+
+interface Props {
+	marea: Marea | null;
+}
+
+const { marea } = Astro.props;
+---
+
+<Bloque titulo="Marea" icono="ola">
+	{
+		marea === null ? (
+			<p class="vacio">Sin datos</p>
+		) : (
+			<>
+				<p class="hero">
+					<Icono nombre={marea.subiendo ? 'subiendo' : 'bajando'} />
+					<span class="hero-texto">{marea.estado}</span>
+				</p>
+				<p class="hero-pie">
+					{marea.alturaActual === null
+						? 'Ahora'
+						: `Ahora ${marea.alturaActual > 0 ? '+' : ''}${marea.alturaActual.toFixed(1).replace('.', ',')} m`}
+				</p>
+
+				<ul class="lista">
+					{marea.proximos.map((extremo) => (
+						<li>
+							<span class="lista-etiqueta">
+								{extremo.tipo === 'preamar' ? 'Preamar' : 'Bajamar'}
+							</span>
+							<span class="lista-valor">{extremo.hora}</span>
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+</Bloque>

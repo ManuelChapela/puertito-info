@@ -1,0 +1,43 @@
+/* Hoja de las páginas pensadas para una tele: ocupan el alto exacto de la
+   pantalla y no se desplazan. Es aparte de base.css a propósito, porque esa
+   encierra el contenido en una columna de 640px, que es justo lo contrario de
+   lo que hace falta aquí. */
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+}
+
+html {
+	/* Todas las medidas de la pantalla van en rem y aquí se ata el rem al
+	   tamaño del hueco: la misma hoja sirve para una tele de 1080p, para una 4K
+	   y para la ventana del navegador mientras se trabaja, sin media queries.
+	   Se mezclan vw y vh para que no se desmadre en pantallas muy alargadas.
+
+	   El suelo de 8px es solo para que no se vuelva ilegible en una ventana
+	   diminuta. Tiene que quedar por debajo de lo que da un 720p (10px), porque
+	   en cuanto el suelo entra en juego se rompe la proporción y el último
+	   bloque se sale por abajo. */
+	font-size: max(8px, calc(0.5vw + 0.5vh));
+	background-color: var(--color-arena);
+}
+
+body {
+	background-color: var(--color-arena);
+	color: var(--color-azul-oscuro);
+	font-family: var(--fuente-base);
+	line-height: 1.25;
+	/* Nadie va a hacer scroll en una tele: lo que no cabe, no se ve. Mejor eso
+	   que una barra de desplazamiento colgando en la pared. */
+	overflow: hidden;
+}
+
+.pantalla {
+	box-sizing: border-box;
+	height: 100%;
+	padding: 1.6rem 2.6rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.2rem;
+}

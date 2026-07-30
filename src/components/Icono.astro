@@ -1,0 +1,202 @@
+---
+/* Iconos en SVG en línea, sin librería: son quince trazos y así no hay una
+   dependencia más ni una petición más que resolver antes de pintar.
+
+   Todos usan currentColor, de modo que el color se decide desde CSS (en la
+   pantalla van en azul claro, mientras el texto va en azul oscuro). Las formas
+   son macizas a propósito: a tres metros de una tele se leen mucho mejor que
+   las de línea fina. */
+
+interface Props {
+	nombre: string;
+	/** Grados de giro; lo usa la flecha del viento. */
+	rotacion?: number;
+	clase?: string;
+}
+
+const { nombre, rotacion, clase } = Astro.props;
+
+// Trazo de las partes que van en línea (rayos, lluvia, olas).
+const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+
+/** Cuerpo de nube, alto para dejar sitio a la precipitación debajo. */
+const NUBE_ALTA = `
+	<circle cx="8" cy="10.5" r="3.6"/>
+	<circle cx="12.3" cy="9" r="4.6"/>
+	<circle cx="16.2" cy="11.5" r="3.2"/>
+	<rect x="4.6" y="10.5" width="13" height="4.4" rx="2.2"/>`;
+
+/** La misma nube centrada, para cuando va sola. */
+const NUBE = `
+	<circle cx="8" cy="13" r="4"/>
+	<circle cx="12.5" cy="11.5" r="5"/>
+	<circle cx="16.5" cy="14" r="3.5"/>
+	<rect x="4.5" y="13" width="14" height="5" rx="2.5"/>`;
+
+/** Media naranja del sol asomando sobre el horizonte. */
+const CUPULA_SOL = 'M12 8.5a5 5 0 0 1 5 5h-10a5 5 0 0 1 5-5z';
+
+const ICONOS: Record<string, string> = {
+	sol: `
+		<circle cx="12" cy="12" r="5"/>
+		<g ${L} stroke-width="2">
+			<path d="M12 1.5v2.5M12 20v2.5M1.5 12h2.5M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/>
+		</g>`,
+
+	'sol-nubes': `
+		<circle cx="16" cy="7.5" r="3.4"/>
+		<g ${L} stroke-width="1.7">
+			<path d="M16 1.4v1.8M16 11.8v1.8M9.9 7.5h1.8M20.3 7.5h1.8M11.6 3.1l1.3 1.3M19.1 10.6l1.3 1.3M20.4 3.1l-1.3 1.3"/>
+		</g>
+		<g transform="translate(-1.5 3.5)">${NUBE}</g>`,
+
+	nube: NUBE,
+
+	niebla: `
+		${NUBE_ALTA}
+		<g ${L} stroke-width="1.9">
+			<path d="M5 18h14M7.5 21.5h9"/>
+		</g>`,
+
+	llovizna: `
+		${NUBE_ALTA}
+		<g ${L} stroke-width="1.9">
+			<path d="M8 17.4v2.2M12 18v2.4M16 17.4v2.2"/>
+		</g>`,
+
+	lluvia: `
+		${NUBE_ALTA}
+		<g ${L} stroke-width="1.9">
+			<path d="M8 17.2v3.6M12 17.8v4.2M16 17.2v3.6"/>
+		</g>`,
+
+	'lluvia-fuerte': `
+		${NUBE_ALTA}
+		<g ${L} stroke-width="2">
+			<path d="M7.6 17.2l-1.2 4M11.6 17.8l-1.2 4.4M15.6 17.2l-1.2 4M19.2 17.2l-1.2 3.4"/>
+		</g>`,
+
+	chubascos: `
+		${NUBE_ALTA}
+		<g ${L} stroke-width="1.9">
+			<path d="M8.6 17.2l-1.4 3.6M12.6 17.8l-1.4 4.2M16.6 17.2l-1.4 3.6"/>
+		</g>`,
+
+	nieve: `
+		${NUBE_ALTA}
+		<circle cx="8" cy="18.6" r="1.15"/>
+		<circle cx="12" cy="21" r="1.15"/>
+		<circle cx="16" cy="18.6" r="1.15"/>`,
+
+	tormenta: `
+		${NUBE_ALTA}
+		<path d="M13 15.4L10 19.4h2.2l-.9 3.1 3.3-4.4h-2.2z"/>`,
+
+	'luna-cielo': `
+		<path d="M20.2 15.4A9.2 9.2 0 0 1 9.4 3.2a8.6 8.6 0 1 0 10.8 12.2z"/>`,
+
+	'luna-nubes': `
+		<path d="M19.6 10.6A6.6 6.6 0 0 1 12 1.9a6.2 6.2 0 1 0 7.6 8.7z"/>
+		<g transform="translate(-1.5 3.5)">${NUBE}</g>`,
+
+	// Para la lista de próximas fases; el disco de la fase de hoy se dibuja
+	// aparte en Luna.astro, con su iluminación real.
+	'luna-llena': `<circle cx="12" cy="12" r="9"/>`,
+
+	'luna-nueva': `
+		<g ${L} stroke-width="1.8"><circle cx="12" cy="12" r="8.1"/></g>`,
+
+	reloj: `
+		<g ${L} stroke-width="1.8">
+			<circle cx="12" cy="12" r="9"/>
+			<path d="M12 6.8v5.6l3.8 2.3"/>
+		</g>`,
+
+	termometro: `
+		<g ${L} stroke-width="1.7">
+			<path d="M12 2.6a2.6 2.6 0 0 1 2.6 2.6v7.6a4.8 4.8 0 1 1-5.2 0V5.2A2.6 2.6 0 0 1 12 2.6z"/>
+		</g>
+		<circle cx="12" cy="17.2" r="2.3"/>
+		<g ${L} stroke-width="2.3"><path d="M12 9.6v5.6"/></g>`,
+
+	gota: `
+		<path d="M12 3.2c3.6 4.5 5.6 7.4 5.6 10a5.6 5.6 0 1 1-11.2 0c0-2.6 2-5.5 5.6-10z"/>`,
+
+	viento: `
+		<g ${L} stroke-width="1.9">
+			<path d="M2.5 8.2h9.8a2.75 2.75 0 1 0-2.75-2.75"/>
+			<path d="M2.5 12h13.5"/>
+			<path d="M2.5 15.8h11.8a2.75 2.75 0 1 1-2.75 2.75"/>
+		</g>`,
+
+	racha: `
+		<g ${L} stroke-width="1.9">
+			<path d="M2.5 8.2h9.8a2.75 2.75 0 1 0-2.75-2.75"/>
+			<path d="M2.5 15.8h7.8a2.75 2.75 0 1 1-2.75 2.75"/>
+			<path d="M2.5 12h15.5"/>
+		</g>
+		<path d="M17.4 8.4L22.5 12l-5.1 3.6z"/>`,
+
+	// Apunta al norte; se gira con la prop `rotacion`.
+	flecha: `<path d="M12 2.4L17.4 10h-3.7v11.6h-3.4V10H6.6z"/>`,
+
+	brujula: `
+		<g ${L} stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/></g>
+		<path d="M12 6.2l3.4 8.8-3.4-2.1-3.4 2.1z"/>`,
+
+	ola: `
+		<g ${L} stroke-width="1.9">
+			<path d="M2.3 9q2.4-2.4 4.85 0t4.85 0 4.85 0 4.85 0"/>
+			<path d="M2.3 15q2.4-2.4 4.85 0t4.85 0 4.85 0 4.85 0"/>
+		</g>`,
+
+	subiendo: `
+		<path d="M12 1.8L17 8.8h-3.4v6.4h-3.2V8.8H7z"/>
+		<g ${L} stroke-width="1.9">
+			<path d="M2.3 19q2.4-2.4 4.85 0t4.85 0 4.85 0 4.85 0"/>
+		</g>`,
+
+	bajando: `
+		<path d="M12 15.2L7 8.2h3.4V1.8h3.2v6.4H17z"/>
+		<g ${L} stroke-width="1.9">
+			<path d="M2.3 19q2.4-2.4 4.85 0t4.85 0 4.85 0 4.85 0"/>
+		</g>`,
+
+	amanecer: `
+		<path d="${CUPULA_SOL}"/>
+		<g ${L} stroke-width="1.8">
+			<path d="M2.5 17.2h19"/>
+			<path d="M12 1.8v2.6M4.4 6.4l1.8 1.8M19.6 6.4l-1.8 1.8"/>
+			<path d="M9.6 21.6L12 19.4l2.4 2.2"/>
+		</g>`,
+
+	atardecer: `
+		<path d="${CUPULA_SOL}"/>
+		<g ${L} stroke-width="1.8">
+			<path d="M2.5 17.2h19"/>
+			<path d="M12 1.8v2.6M4.4 6.4l1.8 1.8M19.6 6.4l-1.8 1.8"/>
+			<path d="M9.6 19.4L12 21.6l2.4-2.2"/>
+		</g>`,
+};
+
+const cuerpo = ICONOS[nombre] ?? ICONOS.nube;
+---
+
+<svg
+	class:list={['icono', clase]}
+	viewBox="0 0 24 24"
+	fill="currentColor"
+	aria-hidden="true"
+	style={rotacion === undefined ? undefined : `transform: rotate(${rotacion}deg)`}
+	set:html={cuerpo}
+/>
+
+<style>
+	.icono {
+		display: block;
+		width: 1em;
+		height: 1em;
+		flex: none;
+		color: var(--color-azul-claro);
+	}
+</style>

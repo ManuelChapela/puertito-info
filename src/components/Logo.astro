@@ -2,42 +2,48 @@
 // El SVG del logotipo trae mucho margen alrededor. En vez de recortar el
 // archivo, lo encajamos en una caja con overflow oculto y lo posicionamos
 // dentro: así el mismo asset sirve para todos los proyectos de la marca.
+//
+// Las medidas van derivadas del alto por proporción y no a mano, para que el
+// recorte siga cuadrando a cualquier tamaño: la pantalla de la tele lo pide en
+// rem, que cambia con el tamaño del televisor.
+
+interface Props {
+	/** Alto de la caja recortada. Por defecto, las medidas de la web. */
+	alto?: string;
+}
+
+const { alto } = Astro.props;
 ---
 
-<span class="logo-wrap">
+<span class="logo-wrap" style={alto ? `--logo-alto: ${alto}` : undefined}>
 	<img src="/logo/ElPuertito_Logotipo_AzulOscuro.svg" alt="El Puertito" class="logo" />
 </span>
 
 <style>
 	.logo-wrap {
+		--logo-alto: 134px;
 		display: block;
 		position: relative;
-		width: 260px;
+		height: var(--logo-alto);
+		/* 260 / 134, la proporción de la caja original. */
+		width: calc(var(--logo-alto) * 1.9403);
 		max-width: 70vw;
-		height: 134px;
 		margin: 0 auto;
 		overflow: hidden;
 	}
 
 	.logo {
 		position: absolute;
-		width: 298px;
-		height: 298px;
-		left: -19px;
-		top: -82px;
+		/* 298 / 134: el SVG es cuadrado y bastante mayor que su parte útil. */
+		width: calc(var(--logo-alto) * 2.2239);
+		height: calc(var(--logo-alto) * 2.2239);
+		left: calc(var(--logo-alto) * -0.1418);
+		top: calc(var(--logo-alto) * -0.6119);
 	}
 
 	@media (min-width: 640px) {
 		.logo-wrap {
-			width: 320px;
-			height: 165px;
-		}
-
-		.logo {
-			width: 367px;
-			height: 367px;
-			left: -23px;
-			top: -101px;
+			--logo-alto: 165px;
 		}
 	}
 </style>
