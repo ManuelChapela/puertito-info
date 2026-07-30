@@ -8,9 +8,20 @@
 	--color-azul-oscuro: #142842;
 	/* Azul claro: todo lo secundario (descripciones, avisos, iconos). */
 	--color-azul-claro: #6e90c1;
-	/* Separadores: el azul oscuro rebajado, para que la línea no compita con
-	   el texto que divide. */
+	/* El azul oscuro rebajado, para lo que es azul oscuro pero no tiene que pesar
+	   tanto como un dato: los nombres de los días de la previsión. */
+	--color-azul-medio: rgba(20, 40, 66, 0.65);
+	/* Separadores: el mismo azul mucho más rebajado, para que la línea no compita
+	   con el texto que divide. */
 	--color-borde: rgba(20, 40, 66, 0.15);
+
+	/* Semáforo de vedas y toxinas, lo único que se sale de la paleta. Hacen falta
+	   porque un punto verde o rojo se entiende desde la puerta y el azul de la
+	   casa no distingue un cierre de una apertura. Van apagados y con el mismo
+	   grado de tinta que el azul oscuro para que no chillen sobre el arena. */
+	--color-abierta: #3f7d55;
+	--color-cerrada: #a3402f;
+	--color-aviso: #b07a1c;
 
 	--fuente-base: 'Fraunces', serif;
 	/* cc-spills es la manuscrita de los títulos de categoría. No se carga por

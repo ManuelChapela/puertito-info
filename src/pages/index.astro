@@ -1,9 +1,16 @@
 ---
-/* Pantalla de información del local: hora, tiempo, viento, marea, luna y sol.
+/* Pantalla de información del local: hora, tiempo, viento, luna, marea y vedas.
    Está pensada para una tele en la pared, así que no hay nada en lo que pinchar
    ni nada que se desplace.
 
-   El reparto es logotipo arriba, datos en medio y pie con las ayudas abajo. Las
+   El reparto es logotipo arriba, seis bloques en medio y pie con las ayudas
+   abajo. En la tele los seis van en cuadrícula de tres por dos:
+
+     ahora · tiempo · viento
+     luna  · marea  · vedas
+
+   Arriba lo que cambia por horas y abajo lo que se consulta antes de pedir. En
+   el móvil se apilan en una columna a todo el ancho, en el mismo orden. Las
    medidas están todas en panel.css. */
 
 import Pantalla from '../layouts/Pantalla.astro';
@@ -11,9 +18,9 @@ import Logo from '../components/Logo.astro';
 import Ahora from '../components/panel/Ahora.astro';
 import Prevision from '../components/panel/Prevision.astro';
 import Viento from '../components/panel/Viento.astro';
-import Marea from '../components/panel/Marea.astro';
 import Luna from '../components/panel/Luna.astro';
-import Sol from '../components/panel/Sol.astro';
+import Marea from '../components/panel/Marea.astro';
+import Vedas from '../components/panel/Vedas.astro';
 import Pie from '../components/panel/Pie.astro';
 import { traerDatos } from '../lib/datos';
 
@@ -33,22 +40,32 @@ Astro.response.headers.set(
 		<Logo alto="6.2rem" />
 	</header>
 
-	<div class="panel-filas">
-		<div class="panel-fila">
+	<!-- El orden de los seis divs es el orden de la cuadrícula: los filetes que
+	     los separan salen de la posición de cada uno (ver panel.css), así que
+	     mover un bloque de sitio es mover su div. -->
+	<div class="panel-rejilla">
+		<div class="panel-celda">
 			<Ahora ahora={datos.ahora} />
 		</div>
 
-		<div class="panel-fila">
-			<Prevision dias={datos.dias} />
+		<div class="panel-celda">
+			<Prevision dias={datos.dias} sol={datos.sol} />
 		</div>
 
-		<div class="panel-fila">
-			<div class="panel-columnas">
-				<Viento viento={datos.viento} />
-				<Marea marea={datos.marea} />
-				<Luna luna={datos.luna} />
-				<Sol sol={datos.sol} />
-			</div>
+		<div class="panel-celda">
+			<Viento viento={datos.viento} />
+		</div>
+
+		<div class="panel-celda">
+			<Luna luna={datos.luna} />
+		</div>
+
+		<div class="panel-celda">
+			<Marea marea={datos.marea} />
+		</div>
+
+		<div class="panel-celda">
+			<Vedas />
 		</div>
 	</div>
 

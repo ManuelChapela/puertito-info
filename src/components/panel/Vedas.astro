@@ -1,0 +1,74 @@
+---
+/* Hueco 6: vedas y biotoxinas. El contenido se escribe a mano en lib/vedas.ts;
+   este archivo solo lo coloca.
+
+   Es el único sitio de la pantalla con color fuera de la paleta: un punto verde
+   o rojo se lee desde la puerta del local, y el nombre de la especie ya dice el
+   resto. */
+
+import Bloque from './Bloque.astro';
+import { VEDAS } from '../../lib/vedas';
+---
+
+<Bloque titulo="Vedas y toxinas" icono="concha">
+	<p class="hero">
+		<span class="hero-texto">{VEDAS.titular}</span>
+	</p>
+	<p class="hero-pie">{VEDAS.detalle}</p>
+
+	{
+		VEDAS.avisos.length > 0 && (
+			<ul class="lista notas">
+				{VEDAS.avisos.map((aviso) => (
+					<li>
+						<span class="lista-etiqueta">
+							<span class:list={['punto', aviso.estado]} />
+							{aviso.titulo}
+						</span>
+						<span class="lista-valor">{aviso.nota}</span>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</Bloque>
+
+<style>
+	/* Ocupa el sitio de un icono en la lista, para que las líneas de este bloque
+	   sangren igual que las de los demás. */
+	.punto {
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 50%;
+		flex: none;
+		background-color: var(--color-azul-claro);
+	}
+
+	.abierta {
+		background-color: var(--color-abierta);
+	}
+
+	.cerrada {
+		background-color: var(--color-cerrada);
+	}
+
+	.aviso {
+		background-color: var(--color-aviso);
+	}
+
+	/* Los demás bloques llevan la lista estrecha porque su valor es una cifra
+	   corta; aquí las notas son palabras y necesitan el ancho del hueco entero.
+	   Se marca con una clase de más (`.lista.notas`) en vez de repetir `.lista` a
+	   secas: así pesa más que la medida de panel.css y no depende de en qué orden
+	   acaben las dos hojas. */
+	.lista.notas {
+		max-width: none;
+	}
+
+	/* Y si aun así alguna nota viene muy larga, mejor que parta en dos líneas que
+	   que se salga del hueco. */
+	.notas .lista-valor {
+		white-space: normal;
+		text-align: right;
+	}
+</style>

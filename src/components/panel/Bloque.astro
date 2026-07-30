@@ -8,12 +8,14 @@ import Icono from '../Icono.astro';
 interface Props {
 	titulo: string;
 	icono: string;
+	/** Centra también el contenido, no solo el rótulo y el titular. */
+	centrado?: boolean;
 }
 
-const { titulo, icono } = Astro.props;
+const { titulo, icono, centrado = false } = Astro.props;
 ---
 
-<section class="bloque">
+<section class:list={['bloque', { centrado }]}>
 	<h2 class="bloque-titulo">
 		<Icono nombre={icono} />
 		{titulo}

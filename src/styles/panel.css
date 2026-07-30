@@ -20,53 +20,78 @@
 	justify-content: center;
 }
 
-.panel-filas {
+/* Los seis bloques. En el móvil van en una sola columna a todo el ancho, uno
+   debajo de otro; en la tele, en cuadrícula de tres por dos. La columna es la
+   base y la cuadrícula entra con la media query (ver pantalla.css). */
+.panel-rejilla {
 	flex: 1;
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: 1fr;
 	min-height: 0;
 }
 
-/* Cada fila se queda con su parte del alto y centra su contenido dentro. Con
-   `space-between` sobre las filas el hueco libre se acumulaba en los dos huecos
-   entre filas y quedaban dos zanjas vacías; así el aire se reparte arriba y
-   abajo de cada fila y la pantalla se lee como tres bandas. */
-.panel-fila {
-	flex: 1 1 auto;
+.panel-celda {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	/* Pegado arriba y no centrado: como las dos filas se reparten el alto a
+	   partes iguales, así los rótulos quedan alineados de tres en tres y la
+	   pantalla se lee como una cuadrícula en vez de como seis islas. Lo que sobra
+	   de alto se queda abajo, de aire. */
+	justify-content: flex-start;
 	padding: 1.2rem 0;
+	min-width: 0;
 	min-height: 0;
 }
 
-/* Filete entre filas. Va aquí, sobre los componentes, para que ninguno tenga
-   que saber quién va antes o después de él. */
-.panel-fila + .panel-fila {
+/* Filete entre bloques apilados. Va aquí, sobre los componentes, para que
+   ninguno tenga que saber en qué hueco ha caído. */
+.panel-celda + .panel-celda {
 	border-top: 1px solid var(--color-borde);
 }
 
-.panel-columnas {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-}
+@media (min-width: 900px) {
+	.panel-rejilla {
+		grid-template-columns: repeat(3, 1fr);
+		/* Las dos filas se reparten el alto a partes iguales, así los rótulos de
+		   la fila de abajo caen todos a la misma altura. */
+		grid-template-rows: repeat(2, 1fr);
+	}
 
-/* Los filetes verticales separan las cuatro columnas; el relleno lateral evita
-   que el texto se pegue a la línea. */
-.panel-columnas > * {
-	padding: 0 1.6rem;
-}
+	/* Margen de seguridad alrededor de cada bloque: es la distancia entre el
+	   contenido y los filetes que lo separan de los vecinos. Generoso a
+	   propósito, que es lo que hace que la cuadrícula se lea como seis fichas y
+	   no como una tabla apretada. El tope está en la tira de cinco días, que es
+	   lo único que ocupa el ancho completo de su hueco. */
+	.panel-celda {
+		padding: 2rem 2.6rem;
+	}
 
-.panel-columnas > *:first-child {
-	padding-left: 0;
-}
+	/* Los filetes solo van entre bloques, nunca pegados al borde de la pantalla.
+	   Con seis huecos fijos la cuenta es directa: la primera columna no lleva
+	   línea a la izquierda y la primera fila no la lleva arriba. El reset del
+	   filete horizontal tiene que ir antes que la regla que lo vuelve a poner,
+	   porque las dos pesan lo mismo y manda la última. */
+	.panel-celda + .panel-celda {
+		border-top: 0;
+	}
 
-.panel-columnas > *:last-child {
-	padding-right: 0;
-}
+	.panel-celda:nth-child(n + 4) {
+		border-top: 1px solid var(--color-borde);
+	}
 
-.panel-columnas > * + * {
-	border-left: 1px solid var(--color-borde);
+	.panel-celda:not(:nth-child(3n + 1)) {
+		border-left: 1px solid var(--color-borde);
+	}
+
+	/* El relleno lateral separa el texto del filete, pero en los extremos sobra:
+	   ahí manda el margen de .pantalla. */
+	.panel-celda:nth-child(3n + 1) {
+		padding-left: 0;
+	}
+
+	.panel-celda:nth-child(3n) {
+		padding-right: 0;
+	}
 }
 
 /* ── Bloques de datos ─────────────────────────────────────────────────── */
@@ -74,41 +99,61 @@
 .bloque {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
+	gap: 1.05rem;
 	min-width: 0;
+}
+
+/* El rótulo y el titular van centrados en todos los bloques; esto centra además
+   lo que va debajo. Lo pide Bloque.astro con la prop `centrado`. */
+.bloque.centrado {
+	text-align: center;
+}
+
+/* La lista sigue repartiendo etiqueta a la izquierda y valor a la derecha —es lo
+   que hace que se lean como dos columnas—, pero la caja se centra para que el
+   bloque entero cuelgue de un mismo eje. */
+.bloque.centrado .lista {
+	margin-inline: auto;
 }
 
 .bloque-titulo {
 	display: flex;
 	align-items: center;
+	/* Centrado con `justify-content` y no con `text-align`, que aquí no pinta
+	   nada: el rótulo es una caja flex con el icono al lado del texto, y lo que
+	   se centra es el grupo entero. */
+	justify-content: center;
 	gap: 0.45rem;
 	margin: 0;
 	/* La de palo, no la manuscrita de las categorías de la carta: aquí manda
 	   que se lea de lejos. */
 	font-family: var(--fuente-base);
-	font-size: 1.1rem;
-	font-weight: 500;
+	font-size: 1.2rem;
+	font-weight: 300;
 	letter-spacing: 0.18em;
+	/* El espaciado deja un hueco colgando detrás de la última letra, que
+	   descentra el rótulo media letra a la izquierda. Se compensa aquí. */
+	padding-left: 0.18em;
 	text-transform: uppercase;
-	text-align: left;
 	color: var(--color-azul-claro);
 }
 
 .bloque-titulo .icono {
-	font-size: 1.5rem;
+	font-size: 1.6rem;
 }
 
 /* El dato principal del bloque. */
 .hero {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: 0.5rem;
 	margin: 0;
 	min-height: 0;
 }
 
 .hero-cifra {
-	font-size: 3.4rem;
+	font-size: 3.8rem;
 	font-weight: 600;
 	line-height: 1;
 	font-variant-numeric: tabular-nums;
@@ -117,39 +162,55 @@
 /* Palabras en lugar de cifras ("Subiendo", "Luna llena"): mismo peso, menos
    cuerpo, porque ocupan mucho más. */
 .hero-texto {
-	font-size: 2.5rem;
+	font-size: 2.8rem;
 	font-weight: 600;
 	line-height: 1.05;
 }
 
 .hero-unidad {
-	font-size: 1.4rem;
+	font-size: 1.55rem;
 	font-weight: 300;
 	color: var(--color-azul-claro);
 }
 
 .hero .icono {
-	font-size: 2.6rem;
+	font-size: 2.9rem;
 }
 
+/* La segunda línea del titular ("Brisa muy débil", "97% iluminada"): va centrada
+   con él, que son una misma cosa. */
 .hero-pie {
 	margin: 0;
-	font-size: 1.15rem;
+	font-size: 1.3rem;
 	font-weight: 300;
+	text-align: center;
 	color: var(--color-azul-claro);
 }
 
 .lista {
 	display: flex;
 	flex-direction: column;
-	gap: 0.35rem;
+	gap: 0.5rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	/* La etiqueta va a la izquierda y el valor a la derecha, pero sin este tope
-	   en una tele de 1080p se separan cuarenta centímetros y dejan de leerse
-	   como una misma línea. */
-	max-width: 20rem;
+}
+
+/* La etiqueta va a la izquierda y el valor a la derecha, pero sin este tope en
+   una tele de 1080p se separan un palmo y dejan de leerse como una misma línea.
+   En el móvil no hace falta: el ancho del hueco ya es el tope. */
+@media (min-width: 900px) {
+	.lista {
+		max-width: 21rem;
+	}
+}
+
+/* Lista centrada en su hueco, para los bloques que no van centrados del todo
+   pero sí quieren la lista en el eje. Los márgenes automáticos dejan la caja del
+   ancho de su fila más larga, así que las dos columnas siguen alineadas entre
+   ellas. Lleva la clase de más para que pese más que el `margin: 0` de arriba. */
+.lista.centrada {
+	margin-inline: auto;
 }
 
 .lista li {
@@ -163,17 +224,17 @@
 	display: flex;
 	align-items: center;
 	gap: 0.35rem;
-	font-size: 1.2rem;
+	font-size: 1.35rem;
 	font-weight: 300;
 	color: var(--color-azul-claro);
 }
 
 .lista-etiqueta .icono {
-	font-size: 1.3rem;
+	font-size: 1.45rem;
 }
 
 .lista-valor {
-	font-size: 1.5rem;
+	font-size: 1.7rem;
 	font-weight: 500;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
@@ -181,7 +242,7 @@
 
 .vacio {
 	margin: 0;
-	font-size: 1.4rem;
+	font-size: 1.5rem;
 	font-weight: 300;
 	color: var(--color-azul-claro);
 }

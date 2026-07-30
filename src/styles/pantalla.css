@@ -1,25 +1,26 @@
-/* Hoja de las páginas pensadas para una tele: ocupan el alto exacto de la
-   pantalla y no se desplazan. Es aparte de base.css a propósito, porque esa
-   encierra el contenido en una columna de 640px, que es justo lo contrario de
-   lo que hace falta aquí. */
+/* Hoja de las páginas pensadas para una tele. Es aparte de base.css a propósito,
+   porque esa encierra el contenido en una columna de 640px, que es justo lo
+   contrario de lo que hace falta aquí.
+
+   Hay dos formas de la misma pantalla. En una tele (y en el navegador de
+   escritorio mientras se trabaja) ocupa el alto exacto del hueco y no se
+   desplaza. En un móvil se lee en columna y sí se desplaza: seis bloques no
+   caben en una pantalla de mano sin dejarlos ilegibles.
+
+   La base es la de móvil y la tele entra con la media query, porque la
+   cuadrícula es lo que necesita condiciones y la columna funciona en cualquier
+   sitio. */
 
 html,
 body {
-	height: 100%;
 	margin: 0;
 }
 
 html {
-	/* Todas las medidas de la pantalla van en rem y aquí se ata el rem al
-	   tamaño del hueco: la misma hoja sirve para una tele de 1080p, para una 4K
-	   y para la ventana del navegador mientras se trabaja, sin media queries.
-	   Se mezclan vw y vh para que no se desmadre en pantallas muy alargadas.
-
-	   El suelo de 8px es solo para que no se vuelva ilegible en una ventana
-	   diminuta. Tiene que quedar por debajo de lo que da un 720p (10px), porque
-	   en cuanto el suelo entra en juego se rompe la proporción y el último
-	   bloque se sale por abajo. */
-	font-size: max(8px, calc(0.5vw + 0.5vh));
+	/* En el móvil el rem sale del ancho, que es la única medida que hay de
+	   sobra. Los topes son para que no se quede ilegible en un teléfono
+	   pequeño ni se desmadre en una tableta. */
+	font-size: clamp(11px, 3.2vw, 16px);
 	background-color: var(--color-arena);
 }
 
@@ -28,16 +29,61 @@ body {
 	color: var(--color-azul-oscuro);
 	font-family: var(--fuente-base);
 	line-height: 1.25;
-	/* Nadie va a hacer scroll en una tele: lo que no cabe, no se ve. Mejor eso
-	   que una barra de desplazamiento colgando en la pared. */
-	overflow: hidden;
 }
 
 .pantalla {
 	box-sizing: border-box;
-	height: 100%;
-	padding: 1.6rem 2.6rem;
+	min-height: 100dvh;
+	padding: 1.6rem 1.8rem;
 	display: flex;
 	flex-direction: column;
 	gap: 1.2rem;
+}
+
+@media (min-width: 900px) {
+	html,
+	body {
+		height: 100%;
+	}
+
+	html {
+		/* Todas las medidas de la pantalla van en rem y aquí se ata el rem al
+		   tamaño del hueco: la misma hoja sirve para una tele de 1080p, para una
+		   4K y para la ventana del navegador, sin más media queries.
+
+		   Manda el alto, porque el alto es lo que está apretado: la cuadrícula
+		   tiene que caber entera sin desplazamiento. Antes esto era
+		   `0.5vw + 0.5vh`, y en una pantalla panorámica el ancho inflaba la letra
+		   mientras el alto disponible no crecía: a 21:9 el primer bloque ya se
+		   salía de su fila y a 32:9 se solapaban los seis. Con el alto como
+		   referencia la letra sale igual en cualquier proporción y el aire sobra
+		   siempre, porque la pantalla necesita unos 54rem de los 72rem que mide
+		   de alto.
+
+		   El término en vw es el mismo seguro para el otro extremo, una ventana
+		   más alta que ancha: por debajo de 1,54:1 pasa a mandar el ancho, y así
+		   las tres columnas no se quedan sin sitio.
+
+		   En 16:9 las dos fórmulas dan exactamente lo mismo (1,39vh), así que en
+		   la tele del local no cambia nada: 15px en un 1080p, 10px en un 720p,
+		   30px en una 4K.
+
+		   El suelo de 8px es solo para que no se vuelva ilegible en una ventana
+		   diminuta. */
+		font-size: max(8px, min(1.39vh, 0.9vw));
+	}
+
+	body {
+		/* Nadie va a hacer scroll en una tele: lo que no cabe, no se ve. Mejor eso
+		   que una barra de desplazamiento colgando en la pared. */
+		overflow: hidden;
+	}
+
+	.pantalla {
+		height: 100%;
+		/* Más aire a los lados que arriba y abajo: el alto lo manda el marco de la
+		   tele, que ya recorta un poco, y el ancho es lo que hace que la cuadrícula
+		   no se lea pegada a los bordes. */
+		padding: 1.6rem 4.2rem;
+	}
 }

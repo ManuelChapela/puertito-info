@@ -17,17 +17,20 @@ const { fallos = [] } = Astro.props;
 const LINEAS = ['PORTO ARCADE, S/N', '+34 694 306 054', '@2026'];
 
 /* Los tres logos con su proporción, para reservarles el hueco exacto y que la
-   fila no baile mientras cargan. */
+   fila no baile mientras cargan. Se pintan en este orden. */
 const LOGOS = [
+	{
+		// El único que no es vectorial. Viene con mucho margen transparente
+		// alrededor, así que el archivo del proyecto está recortado al dibujo: si
+		// no, con el alto igualado al de los demás se veía a un tercio de tamaño.
+		archivo: '/logo/galp-ria-vigo-xunta.png',
+		alt: 'GALP Ría de Vigo-A Guarda · Xunta de Galicia',
+		proporcion: 1194 / 281,
+	},
 	{
 		archivo: '/logo/ue-cofinanciado.svg',
 		alt: 'Cofinanciado por la Unión Europea',
 		proporcion: 8493 / 1780,
-	},
-	{
-		archivo: '/logo/galp-ria-vigo-xunta.svg',
-		alt: 'GALP Ría de Vigo-A Guarda · Xunta de Galicia',
-		proporcion: 2363 / 828,
 	},
 	{
 		archivo: '/logo/mar-positivo.svg',
@@ -105,11 +108,18 @@ const LOGOS = [
 	   proporciones muy distintas. El ancho sale de la proporción para que el
 	   hueco esté reservado antes de que carguen. */
 	.ayudas li {
-		height: 3.2rem;
-		width: calc(3.2rem * var(--proporcion));
+		height: 2.8rem;
+		width: calc(2.8rem * var(--proporcion));
 		/* Si algún día falta un archivo, el texto alternativo no puede crecer y
 		   empujar la pantalla hacia arriba: la tele no tiene quien la arregle. */
 		overflow: hidden;
+	}
+
+	/* Hueco extra solo entre el primero y el segundo: el de GALP acaba en la
+	   bandera de la Xunta, y pegada a la bandera de la UE las dos se leen como un
+	   mismo logo. */
+	.ayudas li:nth-child(2) {
+		margin-left: 1.6rem;
 	}
 
 	.ayudas img {
@@ -117,5 +127,33 @@ const LOGOS = [
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+	}
+
+	/* En el móvil los tres logos juntos miden más que la pantalla y, como son
+	   cajas de ancho fijo, estiraban la página entera a lo ancho en vez de
+	   apretarse. Aquí bajan a una segunda línea debajo de los datos del local y
+	   se dejan doblar entre ellos. */
+	@media (max-width: 899px) {
+		.pie {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1.2rem;
+		}
+
+		.ayudas {
+			flex-wrap: wrap;
+			gap: 1.2rem 1.6rem;
+		}
+
+		.ayudas li {
+			height: 2.1rem;
+			width: calc(2.1rem * var(--proporcion));
+		}
+
+		/* En el móvil el hueco extra estorba: cuando doblan de línea, el margen
+		   descuadra la fila. Manda el gap. */
+		.ayudas li:nth-child(2) {
+			margin-left: 0;
+		}
 	}
 </style>

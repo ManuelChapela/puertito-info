@@ -1,5 +1,5 @@
 ---
-/* Punto 5: la fase de hoy y cuándo caen la próxima llena y la próxima nueva.
+/* Hueco 4: la fase de hoy y cuándo caen la próxima llena y la próxima nueva.
 
    El disco no es un icono de una lista: se dibuja con la fase real. Son dos
    arcos, el borde de la luna y el terminador. El terminador es la proyección
@@ -10,7 +10,7 @@
 
 import Bloque from './Bloque.astro';
 import Icono from '../Icono.astro';
-import { aFechaCorta, aHoraReal, diasHasta } from '../../lib/fechas';
+import { aFechaCorta, diasHasta } from '../../lib/fechas';
 import type { Luna } from '../../lib/datos';
 
 interface Props {
@@ -39,14 +39,23 @@ const iluminado = [
 
 const ahora = new Date();
 
-/* Cuando la fase cae hoy o mañana se dice así en vez de con la fecha: "hoy ·
-   16:37" se entiende de un vistazo y "29 jul · 16:37" hay que pensarlo. */
+/* Solo el día, sin la hora: una luna no cambia de aspecto en una tarde y la hora
+   exacta no le sirve a nadie desde una mesa. Cuando cae hoy o mañana se dice
+   así, que se entiende de un vistazo mejor que "31 jul". */
 function cuando(fase: Date): string {
 	const dias = diasHasta(fase, ahora);
 	if (dias <= 0) return 'hoy';
 	if (dias === 1) return 'mañana';
 	return aFechaCorta(fase);
 }
+
+/* Arriba la que caiga antes, como en el bloque del sol: la de dentro de cuatro
+   días es la que se pregunta, y si va segunda queda debajo de una que está a
+   tres semanas. Se alternan solas cada quince días. */
+const proximas = [
+	{ etiqueta: 'Llena', icono: 'luna-llena', instante: luna.proximaLlena },
+	{ etiqueta: 'Nueva', icono: 'luna-nueva', instante: luna.proximaNueva },
+].sort((a, b) => a.instante.getTime() - b.instante.getTime());
 ---
 
 <Bloque titulo="Luna" icono="luna-cielo">
@@ -60,32 +69,25 @@ function cuando(fase: Date): string {
 	<p class="hero-pie">{luna.iluminacion}% iluminada</p>
 
 	<ul class="lista">
-		<li>
-			<span class="lista-etiqueta">
-				<Icono nombre="luna-llena" />
-				Llena
-			</span>
-			<span class="lista-valor">
-				{cuando(luna.proximaLlena)} · {aHoraReal(luna.proximaLlena)}
-			</span>
-		</li>
-		<li>
-			<span class="lista-etiqueta">
-				<Icono nombre="luna-nueva" />
-				Nueva
-			</span>
-			<span class="lista-valor">
-				{cuando(luna.proximaNueva)} · {aHoraReal(luna.proximaNueva)}
-			</span>
-		</li>
+		{
+			proximas.map((fase) => (
+				<li>
+					<span class="lista-etiqueta">
+						<Icono nombre={fase.icono} />
+						{fase.etiqueta}
+					</span>
+					<span class="lista-valor">{cuando(fase.instante)}</span>
+				</li>
+			))
+		}
 	</ul>
 </Bloque>
 
 <style>
 	.disco {
 		display: block;
-		width: 2.6rem;
-		height: 2.6rem;
+		width: 2.9rem;
+		height: 2.9rem;
 		flex: none;
 	}
 

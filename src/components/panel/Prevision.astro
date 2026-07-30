@@ -1,17 +1,27 @@
 ---
-/* Punto 2: el estado del cielo de hoy y de los cuatro días siguientes, en cinco
-   columnas iguales. La primera se rotula "Hoy" en vez de con el día de la
-   semana, que es lo que uno busca primero. */
+/* Hueco 2: el estado del cielo de hoy y de los cuatro días siguientes, en cinco
+   columnas iguales, con el amanecer y el anochecer debajo. La primera columna se
+   rotula "Hoy" en vez de con el día de la semana, que es lo que uno busca
+   primero.
+
+   El sol vive en este bloque y no en uno propio porque es el mismo asunto —qué
+   día va a hacer— y porque en la lista ocupa dos líneas: un hueco entero para
+   dos horas era desperdiciarlo. */
 
 import Bloque from './Bloque.astro';
 import Icono from '../Icono.astro';
-import type { Dia } from '../../lib/datos';
+import type { Dia, Sol } from '../../lib/datos';
 
 interface Props {
 	dias: Dia[];
+	sol: Sol | null;
 }
 
-const { dias } = Astro.props;
+const { dias, sol } = Astro.props;
+
+/* Los dos sucesos que quedan por llegar, en orden: a media tarde sale primero
+   "Anochece" y debajo "Amanece mañana" (ver construirSol en datos.ts). */
+const sucesos = sol === null ? [] : [sol.proximo, ...sol.otros];
 ---
 
 <Bloque titulo="Tiempo" icono="sol-nubes">
@@ -29,11 +39,27 @@ const { dias } = Astro.props;
 							<span class="minima">{dia.minima ?? '—'}°</span>
 						</p>
 						<p class="lluvia">
-							{dia.lluvia === null || dia.lluvia === 0 ? ' ' : `${dia.lluvia}%`}
+							{dia.lluvia === null || dia.lluvia === 0 ? ' ' : `${dia.lluvia}%`}
 						</p>
 					</li>
 				))}
 			</ol>
+		)
+	}
+
+	{
+		sucesos.length > 0 && (
+			<ul class="lista centrada">
+				{sucesos.map((suceso) => (
+					<li>
+						<span class="lista-etiqueta">
+							<Icono nombre={suceso.icono} />
+							{suceso.etiqueta}
+						</span>
+						<span class="lista-valor">{suceso.hora}</span>
+					</li>
+				))}
+			</ul>
 		)
 	}
 </Bloque>
@@ -41,46 +67,61 @@ const { dias } = Astro.props;
 <style>
 	.dias {
 		display: grid;
-		/* Cinco columnas iguales: la tira ocupa el ancho completo de la tele. */
-		grid-template-columns: repeat(5, 1fr);
-		gap: 0.8rem;
+		/* Cinco columnas iguales: la tira ocupa el ancho completo del hueco. El
+		   minmax con cero es para que puedan estrecharse por debajo de lo que mide
+		   su contenido; con `1fr` a secas, en el móvil la quinta columna empujaba
+		   la página a lo ancho. */
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.6rem;
 		width: 100%;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		min-width: 0;
 	}
 
 	.dia {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.3rem;
 		text-align: center;
+		min-width: 0;
 	}
 
 	.dia :global(.estampa) {
-		font-size: 3.4rem;
+		font-size: 3rem;
 	}
 
+	/* Los días van en el azul oscuro rebajado, no en el azul claro de las
+	   etiquetas: son parte de la serie que se lee de lejos, pero no tienen que
+	   pesar tanto como las cifras que rotulan. */
 	.nombre {
 		margin: 0;
-		font-size: 1.35rem;
+		font-size: 1.3rem;
 		font-weight: 300;
-		color: var(--color-azul-claro);
+		color: var(--color-azul-medio);
 	}
 
-	/* Hoy se distingue por el rótulo, no por el color: así la tira sigue
-	   leyéndose como una sola serie. */
+	/* Hoy se distingue por el peso y por llevar el azul entero, no por otro
+	   color: así la tira sigue leyéndose como una sola serie. */
 	.hoy .nombre {
 		font-weight: 600;
 		color: var(--color-azul-oscuro);
 	}
 
+	/* Máxima y mínima, una al lado de la otra. La columna va justa de ancho: con
+	   el margen de seguridad del hueco quedan unos pocos píxeles de holgura, y un
+	   signo menos delante de las dos cifras se la come. Antes que desbordar sobre
+	   el día vecino, que se apilen —que es lo que ya hacen en el móvil—: alto
+	   sobra, porque la fila tiene aire de más por abajo. */
 	.grados {
 		display: flex;
-		gap: 0.6rem;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.45rem;
 		margin: 0;
-		font-size: 1.9rem;
+		font-size: 1.8rem;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -88,9 +129,10 @@ const { dias } = Astro.props;
 		font-weight: 500;
 	}
 
+	/* La mínima también en azul oscuro; lo que la separa de la máxima es el peso,
+	   no el color. */
 	.minima {
 		font-weight: 300;
-		color: var(--color-azul-claro);
 	}
 
 	/* Solo aparece si hay probabilidad de lluvia; si no, un espacio en blanco
@@ -100,5 +142,15 @@ const { dias } = Astro.props;
 		font-size: 1.2rem;
 		font-weight: 300;
 		color: var(--color-azul-claro);
+	}
+
+	/* En el móvil la tira tiene el ancho de un teléfono para cinco días: la
+	   máxima y la mínima no caben una al lado de la otra, así que se apilan. */
+	@media (max-width: 899px) {
+		.grados {
+			flex-direction: column;
+			align-items: center;
+			gap: 0;
+		}
 	}
 </style>
