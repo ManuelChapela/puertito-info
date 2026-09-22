@@ -9,11 +9,17 @@ import '../styles/panel.css';
 
 interface Props {
 	titulo?: string;
+	/** Meta descripción para buscadores; sale también como fragmento en Google. */
+	descripcion?: string;
 	/** Segundos entre recargas. Es como se refrescan los datos en la tele. */
 	refresco?: number;
 }
 
-const { titulo = 'El Puertito', refresco = 600 } = Astro.props;
+const {
+	titulo = 'El Puertito',
+	descripcion = 'Restaurante abierto al mar en el puerto de Arcade. Ostras, anguila y pesca local preparadas con mimo, con vinos de bodegas de cercanía.',
+	refresco = 600,
+} = Astro.props;
 ---
 
 <html lang="es">
@@ -21,9 +27,10 @@ const { titulo = 'El Puertito', refresco = 600 } = Astro.props;
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="robots" content="noindex, nofollow" />
+		<meta name="description" content={descripcion} />
 		<!-- Los datos se refrescan recargando la página entera. Se hace con meta
 		     y no con JavaScript porque así sigue funcionando aunque un script
 		     falle: la tele lleva semanas encendida sin que nadie la mire. -->

@@ -2,8 +2,9 @@
    Allí los valores van escritos a mano en cada regla; aquí los nombramos una
    sola vez para que las páginas nuevas no tengan que recordar los hex. */
 :root {
-	/* Arena: fondo de página y texto sobre las franjas azules. */
-	--color-arena: #f1ece5;
+	/* Arena: fondo de página y texto sobre las franjas azules. Aclarado a mano
+	   respecto al de carta-web-puertito (#f1ece5) para la pantalla del local. */
+	--color-arena: #f8f4ee;
 	/* Azul oscuro: texto principal y fondo del footer. */
 	--color-azul-oscuro: #142842;
 	/* Azul claro: todo lo secundario (descripciones, avisos, iconos). */
