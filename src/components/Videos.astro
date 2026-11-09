@@ -1,0 +1,66 @@
+---
+/* Los vídeos que explican cómo trabaja El Puertito, cada uno con su portada y
+   los controles del propio navegador (play, volumen y pantalla completa).
+
+   Solo se ven cuando alguien los quiere ver: en el móvil, en la última casilla
+   de la pantalla de información (ver VideosQr.astro) y en /videos, que es
+   adonde lleva el QR de la tele.
+   La tele nunca los reproduce sola.
+
+   preload="none": hasta que alguien pulsa play solo se descarga la portada.
+   Cada vídeo pesa decenas de megas y casi siempre se mira desde datos móviles. */
+
+/* Los archivos van en public/videos/: MP4 en H.264 a 1080p (los originales
+   en 4K pesaban más de 200 MB) y la portada en JPG, un fotograma del propio
+   vídeo. */
+const VIDEOS = [
+	{ titulo: 'Las ostras de Arcade', video: '/videos/puertito-1.mp4', portada: '/videos/puertito-1.jpg' },
+	{ titulo: 'Del mar a la mesa', video: '/videos/puertito-2.mp4', portada: '/videos/puertito-2.jpg' },
+];
+---
+
+<ul class="videos">
+	{
+		VIDEOS.map((v) => (
+			<li>
+				<video src={v.video} poster={v.portada} controls playsinline preload="none" />
+				<p class="videos-titulo">{v.titulo}</p>
+			</li>
+		))
+	}
+</ul>
+
+<script>
+	/* Que no suenen dos a la vez: al darle play a uno se para el otro. */
+	const videos = document.querySelectorAll<HTMLVideoElement>('.videos video');
+	videos.forEach((v) =>
+		v.addEventListener('play', () => videos.forEach((otro) => otro !== v && otro.pause())),
+	);
+</script>
+
+<style>
+	.videos {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	video {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		border-radius: 6px;
+		/* Mientras carga la portada, el azul de la casa y no un hueco blanco. */
+		background-color: var(--color-azul-oscuro);
+	}
+
+	.videos-titulo {
+		margin: 0.6rem 0 0;
+		text-align: center;
+		font-weight: 300;
+		letter-spacing: 0.04em;
+	}
+</style>

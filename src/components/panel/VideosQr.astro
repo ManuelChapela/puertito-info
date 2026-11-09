@@ -1,0 +1,67 @@
+---
+/* Hueco 6: los vídeos de El Puertito, que nunca se reproducen solos.
+
+   En la tele, un QR que los abre en el móvil de quien quiera verlos (/videos):
+   nadie puede darle al play en una pantalla de pared. En el móvil, los propios
+   vídeos, porque un QR no se escanea con el mismo teléfono que lo enseña. Las
+   dos cosas están siempre en la página y la media query decide cuál se ve. */
+
+import QRCode from 'qrcode';
+import Bloque from './Bloque.astro';
+import Videos from '../Videos.astro';
+
+/* La dirección sale de la petición y no va escrita a mano, así el QR apunta al
+   dominio desde el que se está sirviendo (el de producción, el de una vista
+   previa de Vercel o localhost mientras se trabaja). Corrección de errores M,
+   la de uso general: aguanta reflejos y algo de suciedad en la pantalla. */
+const QR = await QRCode.toString(new URL('/videos', Astro.url).href, {
+	type: 'svg',
+	errorCorrectionLevel: 'M',
+	margin: 0,
+	color: { dark: '#142842', light: '#00000000' },
+});
+---
+
+<Bloque titulo="Descubre Arcade y cómo trabajamos" icono="video" centrado>
+	<div class="qr">
+		<div class="qr-codigo" set:html={QR} />
+		<p class="hero-pie">Escanea y mira los vídeos en tu móvil</p>
+	</div>
+
+	<div class="movil">
+		<Videos />
+	</div>
+</Bloque>
+
+<style>
+	.qr {
+		display: none;
+	}
+
+	/* Del alto de la casilla, que es lo que manda en la fila de abajo: así se
+	   escanea desde la mesa de al lado y no hace falta pegarse a la tele. En una
+	   de 55" sale de unos 13 cm. */
+	@media (min-width: 900px) {
+		.qr {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1.1rem;
+		}
+
+		.movil {
+			display: none;
+		}
+	}
+
+	.qr-codigo {
+		width: 14rem;
+		height: 14rem;
+	}
+
+	.qr-codigo :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>

@@ -1,36 +1,60 @@
 ---
-/* Hueco 5: en qué anda la marea ahora y las cuatro siguientes con su hora.
+/* Hueco 4: marea y luna, juntas porque es la luna la que mueve la marea.
 
-   Las alturas van referidas al nivel medio del mar, no al cero del puerto, así
-   que la bajamar sale en negativo. En la ría el cero del puerto queda unos dos
-   metros por debajo del medio; convertirlo pediría la constante del puerto de
-   Arcade, y para mirar de reojo desde una mesa lo que importa es la hora. */
+   Arriba en qué anda la marea ahora y las cuatro siguientes con su hora, que es
+   lo que se consulta. Debajo, en una sola línea, la fase de hoy y cuándo cae la
+   próxima llena o nueva: antes era un bloque entero y ahora le cede el sitio al
+   QR de los vídeos.
+
+   La altura de ahora no se enseña: va referida al nivel medio del mar y no al
+   cero del puerto, así que en bajamar sale en negativo y no le dice nada a quien
+   la lee desde una mesa. Lo que importa es la hora, y quitarla deja sitio a la
+   luna. */
 
 import Bloque from './Bloque.astro';
 import Icono from '../Icono.astro';
-import type { Marea } from '../../lib/datos';
+import LunaDisco from './LunaDisco.astro';
+import { aFechaCorta, diasHasta } from '../../lib/fechas';
+import type { Luna, Marea } from '../../lib/datos';
 
 interface Props {
 	marea: Marea | null;
+	luna: Luna;
 }
 
-const { marea } = Astro.props;
+const { marea, luna } = Astro.props;
+
+const ahora = new Date();
+
+/* Solo el día, sin la hora: una luna no cambia de aspecto en una tarde. Cuando
+   cae hoy o mañana se dice así, que se entiende de un vistazo mejor que "31 jul". */
+function cuando(instante: Date): string {
+	const dias = diasHasta(instante, ahora);
+	if (dias <= 0) return 'hoy';
+	if (dias === 1) return 'mañana';
+	return `el ${aFechaCorta(instante)}`;
+}
+
+/* La próxima llena o nueva, la que caiga antes. Si cae hoy ya lo dice el nombre
+   de la fase ("Luna nueva"), así que entonces se anuncia la siguiente. */
+const proximas = [
+	{ nombre: 'llena', instante: luna.proximaLlena },
+	{ nombre: 'nueva', instante: luna.proximaNueva },
+]
+	.sort((a, b) => a.instante.getTime() - b.instante.getTime())
+	.filter((f) => diasHasta(f.instante, ahora) > 0);
+const proxima = proximas[0];
 ---
 
-<Bloque titulo="Marea" icono="ola" centrado>
+<Bloque titulo="Marea y luna" icono="ola" centrado>
 	{
 		marea === null ? (
-			<p class="vacio">Sin datos</p>
+			<p class="vacio">Sin datos de marea</p>
 		) : (
 			<>
 				<p class="hero">
 					<Icono nombre={marea.subiendo ? 'subiendo' : 'bajando'} />
 					<span class="hero-texto">{marea.estado}</span>
-				</p>
-				<p class="hero-pie">
-					{marea.alturaActual === null
-						? 'Ahora'
-						: `Ahora ${marea.alturaActual > 0 ? '+' : ''}${marea.alturaActual.toFixed(1).replace('.', ',')} m`}
 				</p>
 
 				<ul class="lista">
@@ -46,4 +70,48 @@ const { marea } = Astro.props;
 			</>
 		)
 	}
+
+	<p class="luna">
+		<LunaDisco fase={luna.fase} />
+		<span class="luna-nombre">{luna.nombre}</span>
+		{proxima && <span class="luna-proxima">· {proxima.nombre} {cuando(proxima.instante)}</span>}
+	</p>
 </Bloque>
+
+<style>
+	/* La luna, en una línea bajo las mareas: disco, fase y la próxima. Con un
+	   filete corto encima para que se lea como un apunte de la marea y no como
+	   una fila más de la lista. */
+	.luna {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.6rem;
+		margin: 0.4rem auto 0;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-borde);
+		width: 100%;
+		font-size: 1.35rem;
+		font-weight: 300;
+		color: var(--color-azul-claro);
+	}
+
+	/* En la tele, del ancho de la lista de mareas que tiene encima. En el móvil
+	   no: ahí el tope la partía en dos líneas. */
+	@media (min-width: 900px) {
+		.luna {
+			max-width: 21rem;
+		}
+	}
+
+	.luna :global(.disco) {
+		font-size: 1.9rem;
+	}
+
+	.luna-nombre {
+		font-size: 1.55rem;
+		font-weight: 500;
+		color: var(--color-azul-oscuro);
+	}
+</style>

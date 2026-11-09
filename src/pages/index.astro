@@ -1,27 +1,32 @@
 ---
-/* Pantalla de información del local: hora, tiempo, viento, luna, marea y vedas.
+/* Pantalla de información del local: hora, tiempo, viento, marea y luna, vedas
+   y los vídeos de El Puertito.
    Está pensada para una tele en la pared, así que no hay nada en lo que pinchar
    ni nada que se desplace.
 
    El reparto es logotipo arriba, seis bloques en medio y pie con las ayudas
    abajo. En la tele los seis van en cuadrícula de tres por dos:
 
-     ahora · tiempo · viento
-     luna  · marea  · vedas
+     ahora        · tiempo · viento
+     marea y luna · vedas  · vídeos
 
    Arriba lo que cambia por horas y abajo lo que se consulta antes de pedir. En
    el móvil se apilan en una columna a todo el ancho, en el mismo orden. Las
-   medidas están todas en panel.css. */
+   medidas están todas en panel.css.
+
+   Los vídeos no se reproducen solos. En la tele su casilla enseña un QR que los
+   abre en el móvil de quien quiera verlos (/videos); en el móvil la misma
+   casilla trae los vídeos, sin QR. */
 
 import Pantalla from '../layouts/Pantalla.astro';
 import Logo from '../components/Logo.astro';
 import Ahora from '../components/panel/Ahora.astro';
 import Prevision from '../components/panel/Prevision.astro';
 import Viento from '../components/panel/Viento.astro';
-import Luna from '../components/panel/Luna.astro';
 import Marea from '../components/panel/Marea.astro';
 import Vedas from '../components/panel/Vedas.astro';
 import Pie from '../components/panel/Pie.astro';
+import VideosQr from '../components/panel/VideosQr.astro';
 import { traerDatos } from '../lib/datos';
 
 const datos = await traerDatos();
@@ -57,15 +62,15 @@ Astro.response.headers.set(
 		</div>
 
 		<div class="panel-celda">
-			<Luna luna={datos.luna} />
-		</div>
-
-		<div class="panel-celda">
-			<Marea marea={datos.marea} />
+			<Marea marea={datos.marea} luna={datos.luna} />
 		</div>
 
 		<div class="panel-celda">
 			<Vedas />
+		</div>
+
+		<div class="panel-celda">
+			<VideosQr />
 		</div>
 	</div>
 

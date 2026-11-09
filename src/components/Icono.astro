@@ -100,7 +100,7 @@ const ICONOS: Record<string, string> = {
 		<g transform="translate(-1.5 3.5)">${NUBE}</g>`,
 
 	// Para la lista de próximas fases; el disco de la fase de hoy se dibuja
-	// aparte en Luna.astro, con su iluminación real.
+	// aparte en LunaDisco.astro, con su iluminación real.
 	'luna-llena': `<circle cx="12" cy="12" r="9"/>`,
 
 	'luna-nueva': `
@@ -164,6 +164,10 @@ const ICONOS: Record<string, string> = {
 
 	// Vieira: un abanico con la charnela abajo y tres radios. Va de línea y no
 	// macizo porque los radios son lo que la hace reconocible.
+	/* Pantalla con el triángulo de reproducir: la casilla de los vídeos. */
+	video: `
+		<path fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm5 4.2v7.6l6-3.8z"/>`,
+
 	concha: `
 		<g ${L} stroke-width="1.6">
 			<path d="M12 20.8 3.6 10.4a9 9 0 0 1 16.8 0z"/>

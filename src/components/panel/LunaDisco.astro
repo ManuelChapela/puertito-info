@@ -1,0 +1,63 @@
+---
+/* El disco de la luna dibujado con la fase real, no un icono de una lista.
+
+   Son dos arcos, el borde de la luna y el terminador. El terminador es la
+   proyección del círculo que separa día y noche, y visto desde aquí es media
+   elipse cuyo semieje vale r·|cos(fase)|: cero en los cuartos (línea recta) y r
+   en la nueva y la llena. El sentido del segundo arco decide si el trozo
+   iluminado se suma (gibosa) o se resta (creciente).
+
+   El tamaño lo pone quien lo usa, con `font-size`: el disco mide 1em. */
+
+interface Props {
+	/** Fase de 0 a 1: 0 nueva, 0,5 llena. */
+	fase: number;
+}
+
+const { fase } = Astro.props;
+
+const R = 15;
+const C = 16; // centro del cuadro de 32
+
+const angulo = 2 * Math.PI * fase;
+const semieje = Math.abs(Math.cos(angulo)) * R;
+// En el hemisferio norte la luna creciente se ilumina por la derecha.
+const creciendo = fase < 0.5;
+const bordeSentido = creciendo ? 1 : 0;
+const gibosa = Math.cos(angulo) < 0;
+const terminadorSentido = gibosa ? bordeSentido : 1 - bordeSentido;
+
+const iluminado = [
+	`M ${C} ${C - R}`,
+	`A ${R} ${R} 0 0 ${bordeSentido} ${C} ${C + R}`,
+	`A ${semieje.toFixed(2)} ${R} 0 0 ${terminadorSentido} ${C} ${C - R}`,
+	'Z',
+].join(' ');
+---
+
+<svg class="disco" viewBox="0 0 32 32" aria-hidden="true">
+	<circle cx={C} cy={C} r={R} class="sombra" />
+	<path d={iluminado} class="luz" />
+</svg>
+
+<style>
+	.disco {
+		display: block;
+		width: 1em;
+		height: 1em;
+		flex: none;
+	}
+
+	/* La cara oscura no se deja en el color del fondo: perfilada en azul claro
+	   se sigue viendo el disco completo, que es lo que se ve en el cielo. */
+	.sombra {
+		fill: none;
+		stroke: var(--color-azul-claro);
+		stroke-width: 1.4;
+		opacity: 0.45;
+	}
+
+	.luz {
+		fill: var(--color-azul-claro);
+	}
+</style>

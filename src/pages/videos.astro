@@ -1,0 +1,57 @@
+---
+/* Adonde lleva el QR de la pantalla de la tele: los vídeos de El Puertito
+   para verlos en el móvil, con sonido y a pantalla completa si se quiere.
+
+   Va en Base y no en Pantalla porque es una página para leer en la mano y,
+   sobre todo, porque Pantalla se recarga sola cada diez minutos: aquí cortaría
+   un vídeo a medias. */
+
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Videos from '../components/Videos.astro';
+---
+
+<Base titulo="El Puertito · Vídeos">
+	<header>
+		<!-- Quien llega desde el QR no ha pasado por la portada, así que la vuelta
+		     va escrita y no solo escondida en el logotipo. -->
+		<a class="volver" href="/">← Ver la información del puerto</a>
+		<a href="/" aria-label="El Puertito, ir a la portada"><Logo /></a>
+	</header>
+
+	<main>
+		<h1>Descubre Arcade y cómo trabajamos</h1>
+		<Videos />
+	</main>
+</Base>
+
+<style>
+	/* Botón en píldora, en el azul oscuro de la casa para que se vea a la
+	   primera. Al pasar por encima se rellena. */
+	.volver {
+		display: inline-block;
+		margin-bottom: 1.2rem;
+		padding: 0.45rem 0.9rem;
+		border: 1px solid var(--color-azul-oscuro);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 400;
+		color: var(--color-azul-oscuro);
+		text-decoration: none;
+	}
+
+	.volver:hover,
+	.volver:focus-visible {
+		background-color: var(--color-azul-oscuro);
+		color: var(--color-arena);
+	}
+
+	h1 {
+		margin: 0.5rem 0 1.6rem;
+		font-size: 1.1rem;
+		font-weight: 300;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--color-azul-claro);
+	}
+</style>
