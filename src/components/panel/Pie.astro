@@ -3,7 +3,7 @@
    ayudas a la derecha.
 
    Va sobre el fondo arena y no sobre la franja azul oscuro del footer de la web
-   porque los tres logos institucionales son azules sobre blanco: en la franja
+   porque los logos institucionales son azules sobre blanco: en la franja
    no se leerían. Si se quiere la franja, los logos tienen que ir dentro de una
    placa blanca. */
 
@@ -16,26 +16,33 @@ const { fallos = [] } = Astro.props;
 
 const LINEAS = ['PORTO ARCADE, S/N', '+34 694 306 054', '@2026'];
 
-/* Los tres logos con su proporción, para reservarles el hueco exacto y que la
-   fila no baile mientras cargan. Se pintan en este orden. */
+/* Los logos con su proporción, para reservarles el hueco exacto y que la fila
+   no baile mientras cargan. Se pintan en este orden.
+
+   Son copias de los oficiales del cliente (public/logos_xunta) con el viewBox
+   ajustado al dibujo: los originales de GALP y Fondos Europeos traen mucho
+   margen alrededor y, con el alto igualado al de los demás, se veían
+   pequeños. Al bilingüe le faltaba el viewBox y sin él no escala. */
 const LOGOS = [
 	{
-		// El único que no es vectorial. Viene con mucho margen transparente
-		// alrededor, así que el archivo del proyecto está recortado al dibujo: si
-		// no, con el alto igualado al de los demás se veía a un tercio de tamaño.
-		archivo: '/logo/galp-ria-vigo-xunta.png',
+		archivo: '/logo/galp-vigo-azul.svg',
 		alt: 'GALP Ría de Vigo-A Guarda · Xunta de Galicia',
-		proporcion: 1194 / 281,
+		proporcion: 289 / 69.5,
 	},
 	{
-		archivo: '/logo/ue-cofinanciado.svg',
-		alt: 'Cofinanciado por la Unión Europea',
-		proporcion: 8493 / 1780,
+		archivo: '/logo/ue-cofinanciado-bilingue.svg',
+		alt: 'Cofinanciado por la Unión Europea · Cofinanciado pola Unión Europea',
+		proporcion: 160 / 47,
 	},
 	{
-		archivo: '/logo/mar-positivo.svg',
-		alt: 'Xunta de Galicia · Consellería do Mar',
-		proporcion: 2354.45 / 410.01,
+		archivo: '/logo/fondos-europeos.svg',
+		alt: 'Fondos Europeos',
+		proporcion: 745 / 139,
+	},
+	{
+		archivo: '/logo/xunta.svg',
+		alt: 'Xunta de Galicia',
+		proporcion: 5952.76 / 1700.79,
 	},
 ];
 ---
@@ -129,7 +136,7 @@ const LOGOS = [
 		object-fit: contain;
 	}
 
-	/* En el móvil los tres logos juntos miden más que la pantalla y, como son
+	/* En el móvil los logos juntos miden más que la pantalla y, como son
 	   cajas de ancho fijo, estiraban la página entera a lo ancho en vez de
 	   apretarse. Aquí bajan a una segunda línea debajo de los datos del local y
 	   se dejan doblar entre ellos. */

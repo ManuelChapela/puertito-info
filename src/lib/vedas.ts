@@ -39,11 +39,11 @@ export interface Vedas {
    sustituirlo por lo que diga el parte del día. */
 export const VEDAS: Vedas = {
 	titular: 'Zona abierta',
-	detalle: 'Ría de Vigo · parte del 30 de julio',
+	detalle: 'Ría de Vigo · parte del 10 de noviembre',
 	avisos: [
 		{ titulo: 'Mejillón', estado: 'abierta', nota: 'Sin toxinas' },
 		{ titulo: 'Berberecho', estado: 'abierta', nota: 'Sin toxinas' },
-		{ titulo: 'Almeja babosa', estado: 'aviso', nota: 'En seguimiento' },
-		{ titulo: 'Vieira', estado: 'cerrada', nota: 'Veda' },
+		{ titulo: 'Almeja babosa', estado: 'abierta', nota: 'Abierta' },
+		{ titulo: 'Vieira', estado: 'cerrada', nota: 'Parada por desove' },
 	],
 };
